@@ -31,7 +31,7 @@ then
   git clone https://github.com/xiph/opus.git
   # get a fixed version after 1.3.1 to get cmake support
   cd opus
-  git checkout 03647f524a40b05a1898522e92033810b58103c7
+  git checkout 084bb7327ce90171c4dcf2a58fe6ac58ae821dbf
   cat ../CMakeLists.txt.diff | patch -p 1
   cd ..
 fi

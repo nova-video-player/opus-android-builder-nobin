@@ -6,18 +6,23 @@ LOCAL_PATH=$($READLINK -f .)
 mkdir -p ../prebuilt/opus
 PREBUILT_DIR=$($READLINK -f ../prebuilt/opus)
 
-# skip git clone if all prebuilt libs already exist
-if [ -f "${PREBUILT_DIR}/lib/armeabi-v7a/libopus.so" ] && \
+# Public headers installed by Opus with OPUS_CUSTOM_MODES=OFF (the default).
+OPUS_HEADERS=(opus.h opus_defines.h opus_multistream.h opus_projection.h opus_types.h)
+headers_present=yes
+for header in "${OPUS_HEADERS[@]}"; do
+  if [ ! -f "${PREBUILT_DIR}/include/opus/${header}" ]; then
+    headers_present=no
+    break
+  fi
+done
+
+# Skip source checkout only when both libraries and headers are installed.
+if [ "${headers_present}" = yes ] && \
+   [ -f "${PREBUILT_DIR}/lib/armeabi-v7a/libopus.so" ] && \
    [ -f "${PREBUILT_DIR}/lib/arm64-v8a/libopus.so" ] && \
    [ -f "${PREBUILT_DIR}/lib/x86/libopus.so" ] && \
-   [ -f "${PREBUILT_DIR}/lib/x86_64/libopus.so" ] && \
-   [ -f "${PREBUILT_DIR}/include/opus.h" ]; then
-  echo "All opus prebuilt libs already exist, skipping"
-  if [ -d "opus" ]; then
-    mkdir -p ${PREBUILT_DIR}/include/opus
-    cp opus/include/*.h ${PREBUILT_DIR}/include/opus/
-    cp opus/include/*.h ${PREBUILT_DIR}/include/
-  fi
+   [ -f "${PREBUILT_DIR}/lib/x86_64/libopus.so" ]; then
+  echo "All opus prebuilt libs and headers already exist, skipping"
   exit 0
 fi
 
@@ -31,9 +36,10 @@ then
   cd ..
 fi
 
-mkdir -p ${PREBUILT_DIR}/include/opus
-cp opus/include/*.h ${PREBUILT_DIR}/include/opus/
-cp opus/include/*.h ${PREBUILT_DIR}/include/
+mkdir -p "${PREBUILT_DIR}/include/opus" || exit $?
+for header in "${OPUS_HEADERS[@]}"; do
+  cp "${LOCAL_PATH}/opus/include/${header}" "${PREBUILT_DIR}/include/opus/" || exit $?
+done
 
 API_LEVEL=21
 
@@ -63,7 +69,3 @@ do
     echo "Already built for ${ABI}"
   fi
 done
-
-mkdir -p ${PREBUILT_DIR}/include/opus
-cp opus/include/*.h ${PREBUILT_DIR}/include/opus/
-cp opus/include/*.h ${PREBUILT_DIR}/include/

@@ -29,9 +29,9 @@ fi
 if [ ! -d "opus" ]
 then
   git clone https://github.com/xiph/opus.git
-  # get a fixed version after 1.3.1 to get cmake support
+  # pin upstream main HEAD; no release tag contains these changes yet
   cd opus
-  git checkout 084bb7327ce90171c4dcf2a58fe6ac58ae821dbf
+  git checkout 20d68ddd27e124a046f77b27c9cc7b97e9605044
   cat ../CMakeLists.txt.diff | patch -p 1
   cd ..
 fi
